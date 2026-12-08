@@ -380,10 +380,10 @@ Record the actual build measurements before and after implementing lazy loading.
 
 | Build | Main JavaScript Bundle Size |
 |---|---:|
-| Before lazy loading | TODO KB |
-| After lazy loading | TODO KB |
+| Before lazy loading |  KB |
+| After lazy loading |  KB |
 
-**Separate chunk generated:** TODO – record the actual DoctorPanel chunk filename and size.
+**Separate chunk generated:**  – record the actual DoctorPanel chunk filename and size.
 
 **Analysis:** Lazy loading separates the Doctor Panel code from the initial application bundle. This can reduce the amount of JavaScript downloaded when users visit routes that do not require doctor-specific functionality.
 
@@ -412,16 +412,14 @@ Record three MISS and three HIT response times from Postman.
 
 | Request | Cache Status | Response Time |
 |---|---|---:|
-| MISS 1 | MISS | TODO ms |
-| MISS 2 | MISS | TODO ms |
-| MISS 3 | MISS | TODO ms |
-| HIT 1 | HIT | TODO ms |
-| HIT 2 | HIT | TODO ms |
-| HIT 3 | HIT | TODO ms |
-| Average MISS | MISS | TODO ms |
-| Average HIT | HIT | TODO ms |
-
-**Analysis:** TODO – Compare the average MISS and HIT response times using your actual measurements.
+| MISS 1 | MISS |  18 ms |
+| MISS 1 | MISS |  15 ms |
+| MISS 1 | MISS |  17 ms |
+| HIT 1 | HIT |  3 ms |
+| HIT 2 | HIT |  2 ms |
+| HIT 3 | HIT |  3 ms |
+| Average MISS | MISS | 16.67 ms |
+| Average HIT | HIT |  2.67 ms |
 
 ---
 
@@ -487,21 +485,21 @@ The application was tested using Postman and the React frontend.
 
 | Test | Expected Result | Actual Result |
 |---|---|---|
-| Patient registration | 201 Created | TODO |
-| Patient login | 200 OK with JWT | TODO |
-| Doctor login | 200 OK with doctor role | TODO |
-| Admin login | 200 OK with admin role | TODO |
-| Public doctor listing | 200 OK | TODO |
-| Appointment booking | 201 Created | TODO |
-| Double booking | 409 Conflict | TODO |
-| Invalid JWT | 401 Unauthorized | TODO |
-| Unauthorized role | 403 Forbidden | TODO |
-| Appointment cancellation | Successful cancellation | TODO |
-| Invalid appointment status transition | 400 Bad Request | TODO |
-| Doctor cache MISS | X-Cache: MISS | TODO |
-| Doctor cache HIT | X-Cache: HIT | TODO |
-| Doctor Panel lazy loading | Separate JavaScript chunk | TODO |
-| Background reminder | Starts and finishes asynchronously | TODO |
+| Patient registration | 201 Created |  |
+| Patient login | 200 OK with JWT |  |
+| Doctor login | 200 OK with doctor role |  |
+| Admin login | 200 OK with admin role |  |
+| Public doctor listing | 200 OK |  |
+| Appointment booking | 201 Created |  |
+| Double booking | 409 Conflict |  |
+| Invalid JWT | 401 Unauthorized |  |
+| Unauthorized role | 403 Forbidden |  |
+| Appointment cancellation | Successful cancellation |  |
+| Invalid appointment status transition | 400 Bad Request |  |
+| Doctor cache MISS | X-Cache: MISS |  |
+| Doctor cache HIT | X-Cache: HIT |  |
+| Doctor Panel lazy loading | Separate JavaScript chunk |  |
+| Background reminder | Starts and finishes asynchronously |  |
 
 ---
 
@@ -532,12 +530,12 @@ The project demonstrates how modern web technologies can be used to build a stru
 
 ## 17. Repository and Submission Details
 
-**GitHub Repository:** TODO – Public repository URL
+**GitHub Repository:**  – Public repository URL
 
-**Final Commit SHA:** TODO – Final commit hash
+**Final Commit SHA:**  – Final commit hash
 
-**PDF Report:** TODO – RollNo_SetB_Report.pdf
+**PDF Report:**  – RollNo_SetB_Report.pdf
 
-**Student Name:** TODO
+**Student Name:** 
 
-**Roll Number:** TODO
+**Roll Number:** 
