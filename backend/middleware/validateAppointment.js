@@ -42,7 +42,10 @@ module.exports = (req, res, next) => {
         });
     }
 
-    if (!["in-person", "video"].includes(visitType)) {
+    if (
+        visitType !== undefined &&
+        !["in-person", "video"].includes(visitType)
+    ) {
         return res.status(400).json({
             success: false,
             message: "Invalid visit type"
