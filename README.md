@@ -122,7 +122,7 @@ Install the following:
 
 ```bash
 git clone https://github.com/sp2816/itue301-exam-24dce085-B.git
-cd MediSlot
+cd itue301-exam-24dce085-B
 ```
 
 ### Step 2: Backend setup
