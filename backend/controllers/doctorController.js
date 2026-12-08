@@ -1,25 +1,32 @@
-const Doctor = require("../models/Doctor");
-const doctorCache = require("../cache/doctorCache");
 
-exports.getDoctors = async (req, res, next) => {
+const Doctor = require("../models/Doctor");
+const NodeCache = require("node-cache");
+
+const doctorCache = new NodeCache({ stdTTL: 60 });
+
+const getDoctors = async (req, res, next) => {
     try {
-        const cachedDoctors = doctorCache.get("doctors");
+        const cachedDoctors = doctorCache.get("doctors:all");
 
         if (cachedDoctors) {
-            return res.json({
+            res.set("X-Cache", "HIT");
+
+            return res.status(200).json({
                 success: true,
-                source: "cache",
                 doctors: cachedDoctors
             });
         }
 
-        const doctors = await Doctor.find();
+        const doctors = await Doctor.find().select(
+            "name specialization consultationFee isAvailable"
+        );
 
-        doctorCache.set("doctors", doctors);
+        doctorCache.set("doctors:all", doctors);
 
-        res.json({
+        res.set("X-Cache", "MISS");
+
+        res.status(200).json({
             success: true,
-            source: "database",
             doctors
         });
     } catch (error) {
@@ -27,13 +34,9 @@ exports.getDoctors = async (req, res, next) => {
     }
 };
 
-exports.updateAvailability = async (req, res, next) => {
+const updateDoctor = async (req, res, next) => {
     try {
-        const doctor = await Doctor.findByIdAndUpdate(
-            req.params.id,
-            { isAvailable: req.body.isAvailable },
-            { new: true, runValidators: true }
-        );
+        const doctor = await Doctor.findById(req.params.id);
 
         if (!doctor) {
             return res.status(404).json({
@@ -42,14 +45,19 @@ exports.updateAvailability = async (req, res, next) => {
             });
         }
 
-        doctorCache.del("doctors");
+        doctor.isAvailable = !doctor.isAvailable;
+        await doctor.save();
 
-        res.json({
+        doctorCache.del("doctors:all");
+
+        res.status(200).json({
             success: true,
-            message: "Availability updated",
+            message: "Doctor availability updated",
             doctor
         });
     } catch (error) {
         next(error);
     }
 };
+
+module.exports = { getDoctors, updateDoctor };

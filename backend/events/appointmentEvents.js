@@ -1,5 +1,8 @@
+
 const EventEmitter = require("events");
 
-const appointmentEvents = new EventEmitter();
+class AppointmentEvents extends EventEmitter {}
+
+const appointmentEvents = new AppointmentEvents();
 
 module.exports = appointmentEvents;

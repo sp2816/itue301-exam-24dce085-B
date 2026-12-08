@@ -824,3 +824,36 @@ button:disabled {
     background: #fee2e2;
     color: #991b1b;
 }
+
+
+.doctor-panel-form {
+    max-width: 650px;
+    margin: 25px auto;
+}
+
+.doctor-panel-form h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.doctor-panel-form form {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.doctor-panel-form input,
+.doctor-panel-form select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dce5e2;
+    border-radius: 10px;
+    background: white;
+    font: inherit;
+}
+
+.admin-stat-grid .doctor-card {
+    min-height: 150px;
+    justify-content: center;
+}

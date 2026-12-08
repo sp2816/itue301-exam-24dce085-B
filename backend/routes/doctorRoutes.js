@@ -1,14 +1,12 @@
+
 const express = require("express");
+const { getDoctors, updateDoctor } = require("../controllers/doctorController");
+const authGuard = require("../middleware/authGuard");
+const authorize = require("../middleware/authorize");
+
 const router = express.Router();
 
-const {
-    getDoctors,
-    updateAvailability
-} = require("../controllers/doctorController");
-
-const authGuard = require("../middleware/authGuard");
-
 router.get("/", getDoctors);
-router.patch("/:id", authGuard, updateAvailability);
+router.patch("/:id", authGuard, authorize("doctor"), updateDoctor);
 
 module.exports = router;

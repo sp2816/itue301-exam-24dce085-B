@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart, Mail, LockKeyhole } from "lucide-react";
@@ -12,22 +13,28 @@ export default function LoginPage() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
         setLoading(true);
 
         try {
-            await login(email, password);
-            navigate("/book", { replace: true });
+            const data = await login(email, password);
+            const role = data.user.role;
+
+            if (role === "doctor") {
+                navigate("/doctor", { replace: true });
+            } else if (role === "admin") {
+                navigate("/admin", { replace: true });
+            } else {
+                navigate("/book", { replace: true });
+            }
         } catch (err) {
             setError(err.message);
         } finally {
             setLoading(false);
         }
     };
-
 
     return (
         <main className="auth-page">
@@ -41,13 +48,25 @@ export default function LoginPage() {
                 <label>Email address</label>
                 <div className="input-wrap">
                     <Mail size={18} />
-                    <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
+                    <input
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        required
+                    />
                 </div>
 
                 <label>Password</label>
                 <div className="input-wrap">
                     <LockKeyhole size={18} />
-                    <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required />
+                    <input
+                        type="password"
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        required
+                    />
                 </div>
 
                 <button className="submit-btn" disabled={loading}>

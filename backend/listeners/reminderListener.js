@@ -1,19 +1,18 @@
+
 const appointmentEvents = require("../events/appointmentEvents");
 
-appointmentEvents.on("appointment-booked", (appointment) => {
-    console.log(
-        `[Notification] Appointment ${appointment.appointmentNo} booked successfully`
-    );
+appointmentEvents.on("appointment-booked", async (data) => {
+    try {
+        const timestamp = () => new Date().toISOString();
 
-    setTimeout(() => {
+        console.log(`[REMINDER] start [${timestamp()}] ${data.appointmentNo}`);
+
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
         console.log(
-            `[Reminder] Appointment ${appointment.appointmentNo} reminder processed`
+            `[REMINDER] done [${timestamp()}] Appointment ${data.appointmentNo}, Doctor ${data.doctorName}, Date ${data.date}, Slot ${data.timeSlot}`
         );
-    }, 3000);
-});
-
-appointmentEvents.on("appointment-cancelled", (appointment) => {
-    console.log(
-        `[Notification] Appointment ${appointment.appointmentNo} cancelled`
-    );
+    } catch (error) {
+        console.error("[REMINDER] error", error.message);
+    }
 });

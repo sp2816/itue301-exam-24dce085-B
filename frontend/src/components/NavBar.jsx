@@ -1,6 +1,6 @@
 
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, CalendarDays, LogOut, UserRound, Stethoscope } from "lucide-react";
+import { Heart, CalendarDays, LogOut, UserRound, Stethoscope, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export default function NavBar() {
@@ -14,16 +14,25 @@ export default function NavBar() {
 
     return (
         <header className="navbar">
-            <Link to="/" className="brand">
+            <Link to={token ? "/home" : "/"} className="brand">
                 <span className="brand-icon"><Heart size={21} /></span>
                 MediSlot
             </Link>
 
             <nav>
-                {token && <Link to="/book">Book Appointment</Link>}
-                {token && <Link to="/my-appointments">My Appointments</Link>}
+                {token && role === "patient" && (
+                    <>
+                        <Link to="/book">Book Appointment</Link>
+                        <Link to="/my-appointments">My Appointments</Link>
+                    </>
+                )}
+
                 {token && role === "doctor" && (
                     <Link to="/doctor"><Stethoscope size={16} /> Doctor Panel</Link>
+                )}
+
+                {token && role === "admin" && (
+                    <Link to="/admin"><ShieldCheck size={16} /> Admin Dashboard</Link>
                 )}
             </nav>
 
@@ -38,10 +47,7 @@ export default function NavBar() {
                         </button>
                     </>
                 ) : (
-                    <>
-                        <Link to="/" className="login-link">Login</Link>
-                        <Link to="/register" className="primary-btn">Register</Link>
-                    </>
+                    <Link to="/" className="login-link">Login</Link>
                 )}
             </div>
         </header>

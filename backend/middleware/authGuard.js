@@ -1,18 +1,19 @@
+
 const jwt = require("jsonwebtoken");
 
-module.exports = (req, res, next) => {
-    const header = req.headers.authorization;
+const authGuard = (req, res, next) => {
+    const authorization = req.headers.authorization;
 
-    if (!header || !header.startsWith("Bearer ")) {
+    if (!authorization || !authorization.startsWith("Bearer ")) {
         return res.status(401).json({
             success: false,
-            message: "Authentication token required"
+            message: "Authentication token is required"
         });
     }
 
-    try {
-        const token = header.split(" ")[1];
+    const token = authorization.split(" ")[1];
 
+    try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
         req.user = {
@@ -28,3 +29,5 @@ module.exports = (req, res, next) => {
         });
     }
 };
+
+module.exports = authGuard;

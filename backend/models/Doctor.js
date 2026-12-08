@@ -1,9 +1,11 @@
+
 const mongoose = require("mongoose");
 
 const doctorSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
     specialization: {
         type: String,
@@ -19,6 +21,9 @@ const doctorSchema = new mongoose.Schema({
         type: Boolean,
         default: true
     }
-}, { timestamps: true });
+}, {
+    timestamps: true,
+    collection: "Doctor"
+});
 
 module.exports = mongoose.model("Doctor", doctorSchema);

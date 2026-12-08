@@ -1,14 +1,14 @@
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
-export async function apiRequest(endpoint, options = {}, token) {
-    const savedToken = token || localStorage.getItem("token");
+export async function apiRequest(endpoint, options = {}) {
+    const token = localStorage.getItem("token");
 
     const response = await fetch(`${API_URL}${endpoint}`, {
         ...options,
         headers: {
             "Content-Type": "application/json",
-            ...(savedToken ? { Authorization: `Bearer ${savedToken}` } : {}),
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...options.headers
         }
     });

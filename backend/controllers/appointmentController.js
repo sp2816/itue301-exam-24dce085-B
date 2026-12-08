@@ -1,33 +1,29 @@
+
 const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
 const appointmentEvents = require("../events/appointmentEvents");
 
-exports.bookAppointment = async (req, res, next) => {
+const generateAppointmentNo = () => {
+    return `MS${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
+};
+
+const bookAppointment = async (req, res, next) => {
     try {
-        const { doctorId, date, timeSlot, visitType } = req.body;
+        const { doctorId, timeSlot, visitType } = req.body;
+        const date = req.appointmentDate;
 
         const doctor = await Doctor.findById(doctorId);
 
-        if (!doctor) {
-            return res.status(404).json({
-                success: false,
-                message: "Doctor not found"
-            });
-        }
-
-        if (!doctor.isAvailable) {
+        if (!doctor || !doctor.isAvailable) {
             return res.status(400).json({
                 success: false,
-                message: "Doctor is not available"
+                message: "Doctor does not exist or is unavailable"
             });
         }
-
-        const appointmentDate = new Date(date);
-        appointmentDate.setHours(0, 0, 0, 0);
 
         const existingAppointment = await Appointment.findOne({
             doctorId,
-            date: appointmentDate,
+            date,
             timeSlot,
             status: { $ne: "cancelled" }
         });
@@ -35,21 +31,32 @@ exports.bookAppointment = async (req, res, next) => {
         if (existingAppointment) {
             return res.status(409).json({
                 success: false,
-                message: "This time slot is already booked"
+                message: "This doctor is already booked for the selected slot"
             });
         }
 
+        const fee = Math.round(
+            visitType === "video"
+                ? doctor.consultationFee * 0.8
+                : doctor.consultationFee
+        );
+
         const appointment = await Appointment.create({
-            appointmentNo: "APT" + Date.now(),
+            appointmentNo: generateAppointmentNo(),
             patientId: req.user.id,
             doctorId,
-            date: appointmentDate,
+            date,
             timeSlot,
-            visitType: visitType || "in-person",
-            fee: doctor.consultationFee
+            visitType,
+            fee
         });
 
-        appointmentEvents.emit("appointment-booked", appointment);
+        appointmentEvents.emit("appointment-booked", {
+            appointmentNo: appointment.appointmentNo,
+            doctorName: doctor.name,
+            date: appointment.date,
+            timeSlot: appointment.timeSlot
+        });
 
         res.status(201).json({
             success: true,
@@ -61,17 +68,16 @@ exports.bookAppointment = async (req, res, next) => {
     }
 };
 
-exports.getMyAppointments = async (req, res, next) => {
+const getMyAppointments = async (req, res, next) => {
     try {
         const appointments = await Appointment.find({
             patientId: req.user.id
         })
-            .populate("doctorId", "name specialization consultationFee")
+            .populate("doctorId", "name specialization")
             .sort({ date: -1 });
 
-        res.json({
+        res.status(200).json({
             success: true,
-            count: appointments.length,
             appointments
         });
     } catch (error) {
@@ -79,12 +85,9 @@ exports.getMyAppointments = async (req, res, next) => {
     }
 };
 
-exports.cancelAppointment = async (req, res, next) => {
+const cancelAppointment = async (req, res, next) => {
     try {
-        const appointment = await Appointment.findOne({
-            _id: req.params.id,
-            patientId: req.user.id
-        });
+        const appointment = await Appointment.findById(req.params.id);
 
         if (!appointment) {
             return res.status(404).json({
@@ -93,19 +96,26 @@ exports.cancelAppointment = async (req, res, next) => {
             });
         }
 
-        if (["completed", "cancelled"].includes(appointment.status)) {
+        if (appointment.patientId.toString() !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot cancel another patient's appointment"
+            });
+        }
+
+        if (appointment.status !== "booked") {
             return res.status(400).json({
                 success: false,
-                message: "Appointment cannot be cancelled"
+                message: "Only booked appointments can be cancelled"
             });
         }
 
         appointment.status = "cancelled";
         await appointment.save();
 
-        appointmentEvents.emit("appointment-cancelled", appointment);
+        await appointment.populate("doctorId", "name specialization");
 
-        res.json({
+        res.status(200).json({
             success: true,
             message: "Appointment cancelled successfully",
             appointment
@@ -115,27 +125,9 @@ exports.cancelAppointment = async (req, res, next) => {
     }
 };
 
-exports.updateAppointmentStatus = async (req, res, next) => {
+const updateAppointmentStatus = async (req, res, next) => {
     try {
-        const allowedStatuses = [
-            "checked-in",
-            "in-consultation",
-            "completed",
-            "cancelled"
-        ];
-
-        if (!allowedStatuses.includes(req.body.status)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid appointment status"
-            });
-        }
-
-        const appointment = await Appointment.findByIdAndUpdate(
-            req.params.id,
-            { status: req.body.status },
-            { new: true, runValidators: true }
-        );
+        const appointment = await Appointment.findById(req.params.id);
 
         if (!appointment) {
             return res.status(404).json({
@@ -144,11 +136,30 @@ exports.updateAppointmentStatus = async (req, res, next) => {
             });
         }
 
-        if (req.body.status === "cancelled") {
-            appointmentEvents.emit("appointment-cancelled", appointment);
+        const statusOrder = [
+            "booked",
+            "checked-in",
+            "in-consultation",
+            "completed"
+        ];
+
+        const currentIndex = statusOrder.indexOf(appointment.status);
+        const requestedIndex = statusOrder.indexOf(req.body.status);
+
+        if (
+            currentIndex === -1 ||
+            requestedIndex !== currentIndex + 1
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Appointment status must move forward one step at a time"
+            });
         }
 
-        res.json({
+        appointment.status = req.body.status;
+        await appointment.save();
+
+        res.status(200).json({
             success: true,
             message: "Appointment status updated",
             appointment
@@ -156,4 +167,11 @@ exports.updateAppointmentStatus = async (req, res, next) => {
     } catch (error) {
         next(error);
     }
+};
+
+module.exports = {
+    bookAppointment,
+    getMyAppointments,
+    cancelAppointment,
+    updateAppointmentStatus
 };

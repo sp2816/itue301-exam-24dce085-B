@@ -1,4 +1,16 @@
+
 const mongoose = require("mongoose");
+
+const timeSlots = [
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30",
+    "11:00",
+    "11:30",
+    "12:00",
+    "12:30"
+];
 
 const appointmentSchema = new mongoose.Schema({
     appointmentNo: {
@@ -22,10 +34,7 @@ const appointmentSchema = new mongoose.Schema({
     },
     timeSlot: {
         type: String,
-        enum: [
-            "09:00", "09:30", "10:00", "10:30",
-            "11:00", "11:30", "12:00", "12:30"
-        ],
+        enum: timeSlots,
         required: true
     },
     visitType: {
@@ -49,17 +58,12 @@ const appointmentSchema = new mongoose.Schema({
         ],
         default: "booked"
     }
-}, { timestamps: true });
-
-appointmentSchema.index({
-    doctorId: 1,
-    date: 1,
-    timeSlot: 1
+}, {
+    timestamps: true,
+    collection: "Appointment"
 });
 
-appointmentSchema.index({
-    patientId: 1,
-    date: -1
-});
+appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+appointmentSchema.index({ patientId: 1, date: -1 });
 
 module.exports = mongoose.model("Appointment", appointmentSchema);
