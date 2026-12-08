@@ -1,14 +1,15 @@
+
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, CalendarDays, LogOut, UserRound } from "lucide-react";
+import { Heart, CalendarDays, LogOut, UserRound, Stethoscope } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export default function NavBar() {
-    const { user, logout } = useAuth();
+    const { user, role, token, logout } = useAuth();
     const navigate = useNavigate();
 
     const handleLogout = () => {
         logout();
-        navigate("/login");
+        navigate("/", { replace: true });
     };
 
     return (
@@ -19,15 +20,18 @@ export default function NavBar() {
             </Link>
 
             <nav>
-                <Link to="/">Find Doctors</Link>
-                {user && <Link to="/appointments">My Appointments</Link>}
+                {token && <Link to="/book">Book Appointment</Link>}
+                {token && <Link to="/my-appointments">My Appointments</Link>}
+                {token && role === "doctor" && (
+                    <Link to="/doctor"><Stethoscope size={16} /> Doctor Panel</Link>
+                )}
             </nav>
 
             <div className="nav-actions">
-                {user ? (
+                {token ? (
                     <>
                         <span className="user-label">
-                            <UserRound size={17} /> {user.name}
+                            <UserRound size={17} /> {user?.name}
                         </span>
                         <button className="outline-btn" onClick={handleLogout}>
                             <LogOut size={16} /> Logout
@@ -35,8 +39,8 @@ export default function NavBar() {
                     </>
                 ) : (
                     <>
-                        <Link to="/login" className="login-link">Login</Link>
-                        <Link to="/register" className="primary-btn">Get Started</Link>
+                        <Link to="/" className="login-link">Login</Link>
+                        <Link to="/register" className="primary-btn">Register</Link>
                     </>
                 )}
             </div>

@@ -1,12 +1,27 @@
-import { createContext, useContext, useState } from "react";
+
+import { createContext, useContext, useState, useCallback } from "react";
 import { apiRequest } from "../api";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
-        const savedUser = localStorage.getItem("user");
-        return savedUser ? JSON.parse(savedUser) : null;
+        try {
+            return JSON.parse(localStorage.getItem("user")) || null;
+        } catch {
+            return null;
+        }
+    });
+
+    const [token, setToken] = useState(() => localStorage.getItem("token") || null);
+
+    const [role, setRole] = useState(() => {
+        try {
+            const savedUser = JSON.parse(localStorage.getItem("user"));
+            return savedUser?.role || null;
+        } catch {
+            return null;
+        }
     });
 
     const login = async (email, password) => {
@@ -15,28 +30,33 @@ export function AuthProvider({ children }) {
             body: JSON.stringify({ email, password })
         });
 
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
-        setUser(data.user);
+        const newToken = data.token;
+        const newUser = data.user;
+
+        localStorage.setItem("token", newToken);
+        localStorage.setItem("user", JSON.stringify(newUser));
+
+        setToken(newToken);
+        setUser(newUser);
+        setRole(newUser.role);
 
         return data;
     };
 
-    const register = async (formData) => {
-        return apiRequest("/auth/register", {
-            method: "POST",
-            body: JSON.stringify(formData)
-        });
-    };
-
-    const logout = () => {
+    
+    const logout = useCallback(() => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+        setToken(null);
         setUser(null);
-    };
+        setRole(null);
+    }, []);
+
+
+    const value = { user, token, role, login, logout };
 
     return (
-        <AuthContext.Provider value={{ user, login, register, logout }}>
+        <AuthContext.Provider value={value}>
             {children}
         </AuthContext.Provider>
     );

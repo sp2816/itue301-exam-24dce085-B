@@ -12,6 +12,7 @@ export default function LoginPage() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
+    
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
@@ -19,13 +20,14 @@ export default function LoginPage() {
 
         try {
             await login(email, password);
-            navigate("/");
+            navigate("/book", { replace: true });
         } catch (err) {
             setError(err.message);
         } finally {
             setLoading(false);
         }
     };
+
 
     return (
         <main className="auth-page">
