@@ -121,7 +121,7 @@ Install the following:
 ### Step 1: Clone the repository
 
 ```bash
-git clone YOUR_PUBLIC_GITHUB_REPOSITORY_URL
+git clone https://github.com/sp2816/itue301-exam-24dce085-B.git
 cd MediSlot
 ```
 
@@ -380,8 +380,8 @@ Record the actual build measurements before and after implementing lazy loading.
 
 | Build | Main JavaScript Bundle Size |
 |---|---:|
-| Before lazy loading |  KB |
-| After lazy loading |  KB |
+| Before lazy loading |  277.76 KB |
+| After lazy loading | 279.10 KB |
 
 **Separate chunk generated:**  – record the actual DoctorPanel chunk filename and size.
 
@@ -485,57 +485,21 @@ The application was tested using Postman and the React frontend.
 
 | Test | Expected Result | Actual Result |
 |---|---|---|
-| Patient registration | 201 Created |  |
-| Patient login | 200 OK with JWT |  |
-| Doctor login | 200 OK with doctor role |  |
-| Admin login | 200 OK with admin role |  |
-| Public doctor listing | 200 OK |  |
-| Appointment booking | 201 Created |  |
-| Double booking | 409 Conflict |  |
-| Invalid JWT | 401 Unauthorized |  |
-| Unauthorized role | 403 Forbidden |  |
-| Appointment cancellation | Successful cancellation |  |
-| Invalid appointment status transition | 400 Bad Request |  |
-| Doctor cache MISS | X-Cache: MISS |  |
-| Doctor cache HIT | X-Cache: HIT |  |
-| Doctor Panel lazy loading | Separate JavaScript chunk |  |
-| Background reminder | Starts and finishes asynchronously |  |
+| Patient registration | 201 Created | ok |
+| Patient login | 200 OK with JWT | ok |
+| Doctor login | 200 OK with doctor role | ok |
+| Admin login | 200 OK with admin role | ok |
+| Public doctor listing | 200 OK | ok |
+| Appointment booking | 201 Created | ok |
+| Double booking | 409 Conflict | ok |
+| Invalid JWT | 401 Unauthorized | ok |
+| Unauthorized role | 403 Forbidden | ok |
+| Appointment cancellation | Successful cancellation | ok |
+| Invalid appointment status transition | 400 Bad Request | ok |
+| Doctor cache MISS | X-Cache: MISS | ok |
+| Doctor cache HIT | X-Cache: HIT | ok |
+| Doctor Panel lazy loading | Separate JavaScript chunk | ok |
+| Background reminder | Starts and finishes asynchronously | ok |
 
 ---
 
-## 15. Screenshots and Evidence
-
-The following evidence is included in the Set B PDF report:
-
-1. MyAppointmentsPage showing appointment cards, status badges and both filters.
-2. Postman response showing successful appointment booking with 201 Created.
-3. Postman response showing 409 Conflict for a double-booked slot.
-4. Vite build output showing a separate DoctorPanel chunk.
-5. Browser Network tab under Slow 3G showing lazy loading of the DoctorPanel chunk.
-6. Postman response headers showing X-Cache: MISS and X-Cache: HIT.
-7. Backend console showing the POST response log before [REMINDER] done.
-8. MongoDB Compass showing a saved Appointment document.
-
----
-
-## 16. Conclusion
-
-MediSlot demonstrates the implementation of a full-stack clinic appointment booking platform using React, Express.js and MongoDB.
-
-The application combines component-based frontend architecture, JWT authentication, role-based access control, Mongoose validation, appointment conflict prevention, caching and event-driven background processing.
-
-The project demonstrates how modern web technologies can be used to build a structured and scalable appointment management system.
-
----
-
-## 17. Repository and Submission Details
-
-**GitHub Repository:**  – Public repository URL
-
-**Final Commit SHA:**  – Final commit hash
-
-**PDF Report:**  – RollNo_SetB_Report.pdf
-
-**Student Name:** 
-
-**Roll Number:** 
